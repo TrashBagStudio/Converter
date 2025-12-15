@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRIK-Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#0b0f1a;--card:#12182b;--accent:#5efcff;--accent2:#7c7cff;
+ --text:#eaf0ff;--muted:#9aa4c7;--glow:0 0 18px rgba(94,252,255,.6)
+}
+body{margin:0;min-height:100vh;font-family:'Poppins',sans-serif;
+ background:radial-gradient(circle at top,#10163a,var(--bg));
+ display:flex;align-items:center;justify-content:center;transition:background .6s}
+.app{width:100%;max-width:560px;padding:28px;border-radius:24px;
+ background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
+ backdrop-filter:blur(14px);box-shadow:0 40px 90px rgba(0,0,0,.6);
+ animation:float 6s ease-in-out infinite;position:relative}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* BRANDING */
+.brand{
+ text-align:center;
+ margin-bottom:22px;
+}
+.brand h1{
+ margin:0;
+ font-size:2.4rem;
+ font-weight:700;
+ letter-spacing:2px;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ -webkit-background-clip:text;
+ -webkit-text-fill-color:transparent;
+ text-shadow:0 0 25px rgba(94,252,255,.6);
+ animation:glow 3s ease-in-out infinite;
+}
+.brand small{
+ display:block;
+ margin-top:6px;
+ font-size:.75rem;
+ color:var(--muted);
+ letter-spacing:1px;
+}
+@keyframes glow{
+ 0%,100%{text-shadow:0 0 18px rgba(94,252,255,.4)}
+ 50%{text-shadow:0 0 32px rgba(124,124,255,.9)}
+}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.topbar span{font-size:.85rem;color:var(--muted)}
+select,input{width:100%;padding:14px 16px;border-radius:16px;border:none;
+ background:var(--card);color:var(--text);font-size:1rem;outline:none;
+ transition:box-shadow .3s,transform .3s}
+select:focus,input:focus{box-shadow:var(--glow);transform:scale(1.01)}
+.field{margin-bottom:16px}
+label{font-size:.8rem;color:var(--muted);margin-bottom:6px;display:block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+button{padding:14px;border-radius:18px;border:none;font-weight:600;cursor:pointer;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ box-shadow:var(--glow);transition:transform .25s,box-shadow .25s}
+button:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 28px rgba(94,252,255,.8)}
+button.secondary{background:transparent;color:var(--text);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.result,.steps{margin-top:18px;padding:18px;border-radius:18px;
+ background:rgba(94,252,255,.07);display:none;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.autoLabel{font-size:.75rem;color:var(--accent);margin-top:6px}
+.footer{
+ margin-top:22px;
+ text-align:center;
+ font-size:.7rem;
+ color:var(--muted);
+ opacity:.85
+}
+.footer span{
+ color:var(--accent);
+ font-weight:500
+}
+/* THEMES */
+body.light{--bg:#f2f4ff;--card:#ffffff;--text:#121212;--muted:#555;
+ background:radial-gradient(circle at top,#fff,var(--bg))}
+body.red{--bg:#16070b;--card:#240b14;--accent:#ff4d6d;--accent2:#b5179e;
+ --text:#ffe6ec;--muted:#ff9aa9;--glow:0 0 18px rgba(255,77,109,.6);
+ background:radial-gradient(circle at top,#2a0f18,var(--bg))}
+@media(max-width:480px){.row,.btns{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="dark">
+<div class="app">
+
+ <div class="brand">
+   <h1>STRIK‑Converter</h1>
+   <small>Advanced Number System Converter</small>
+ </div>
+
+ <div class="topbar">
+   <span id="langLabel">Language selection</span>
+   <div style="display:flex;gap:8px">
+     <select id="lang" onchange="setLang()">
+       <option value="en">English</option>
+       <option value="ru">Русский</option>
+     </select>
+     <select id="theme" onchange="setTheme()">
+       <option value="dark">Dark</option>
+       <option value="light">Light</option>
+       <option value="red">Red‑Burgundy</option>
+     </select>
+   </div>
+ </div>
+
+ <div class="field">
+  <label id="lblInput">Input number</label>
+  <input id="inputNumber" placeholder="101011, 7F, 255">
+  <div class="autoLabel" id="autoLabel"></div>
+ </div>
+
+ <div class="row">
+  <div class="field">
+   <label id="lblFrom">Source system</label>
+   <select id="fromBase">
+    <option value="auto">Auto detect</option>
+    <option value="2">Binary (2)</option>
+    <option value="8">Octal (8)</option>
+    <option value="10">Decimal (10)</option>
+    <option value="16">Hexadecimal (16)</option>
+   </select>
+  </div>
+  <div class="field">
+   <label id="lblTo">Convert to</label>
+   <select id="toBase">
+    <option value="2">Binary (2)</option>
+    <option value="8">Octal (8)</option>
+    <option value="10">Decimal (10)</option>
+    <option value="16">Hexadecimal (16)</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="btns">
+  <button onclick="convert()"><i class="fa-solid fa-play"></i> <span id="btnAnswer">Answer</span></button>
+  <button class="secondary" onclick="toggleSteps()"><i class="fa-solid fa-eye"></i> <span id="btnSteps">View solution</span></button>
+ </div>
+
+ <div class="result" id="resultBox"></div>
+ <div class="steps" id="stepsBox"></div>
+
+ <div class="footer">
+   supported by: <span>STRIK‑VPN</span> and <span>Trash Bag Studio</span>
+ </div>
+</div>
+
+<script>
+const texts={
+ en:{lang:"Language selection",input:"Input number",from:"Source system",to:"Convert to",answer:"Answer",steps:"View solution",auto:"Auto-detected base"},
+ ru:{lang:"Выбор языка",input:"Входное число",from:"Исходная система",to:"В какую",answer:"Ответ",steps:"Решение",auto:"Автоопределение"}
+}
+let currentLang='en'
+function setLang(){
+ currentLang=lang.value
+ langLabel.textContent=texts[currentLang].lang
+ lblInput.textContent=texts[currentLang].input
+ lblFrom.textContent=texts[currentLang].from
+ lblTo.textContent=texts[currentLang].to
+ btnAnswer.textContent=texts[currentLang].answer
+ btnSteps.textContent=texts[currentLang].steps
+}
+function setTheme(){document.body.className=theme.value}
+function detectBase(v){if(/^[01]+$/i.test(v))return 2;if(/^[0-7]+$/i.test(v))return 8;if(/^[0-9]+$/i.test(v))return 10;if(/^[0-9a-f]+$/i.test(v))return 16;return null}
+function column(dec,b){let s="";while(dec>0){s+=`${dec} ÷ ${b} = ${Math.floor(dec/b)} r ${dec%b}\n`;dec=Math.floor(dec/b)}return s}
+function convert(){const v=inputNumber.value.trim();if(!v)return;const f=fromBase.value==='auto'?detectBase(v):+fromBase.value;autoLabel.textContent=fromBase.value==='auto'?`${texts[currentLang].auto}: ${f}`:'';const t=+toBase.value;const d=parseInt(v,f);const o=d.toString(t).toUpperCase();resultBox.style.display='block';resultBox.innerHTML=`Result: <strong>${o}</strong>`;stepsBox.textContent=`${v} (base ${f}) → ${d} (decimal)\n\n${column(d,t)}`}
+function toggleSteps(){stepsBox.style.display=stepsBox.style.display==='block'?'none':'block'}
+</script>
+</body>
+</html>
